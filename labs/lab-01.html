@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab 01 · Sabrina Song</title>
+<title>Lab 01 · A basic map and a portfolio · Sabrina Song</title>
+
 
 <!-- Note the ../ — this page is inside the labs folder, so it has to
      look one level up to find the stylesheet. -->
@@ -31,7 +32,7 @@
 
     <!-- EDIT THIS: a title that says what you found, not what you did.
          "Where the metro does not go" beats "Lab 1 report". -->
-    <h1>Where the metro does not go</h1>
+    <h1>A basic map and a portfolio</h1>
 
     <!-- ============================================================
          The six parts. 
@@ -40,9 +41,13 @@
          ============================================================ -->
 
     <h2>The question</h2>
+    <!-- One sentence with a where in it and a question mark. 
+    "Which pump?" is a fine question. 
+    So is "how many people live inside this line?" 
+    One sentence. It must be answerable, and it must have a "where" in it.
+      Write it as a question, with a question mark.-->
     <p>
-      One sentence. It must be answerable, and it must have a "where" in it.
-      Write it as a question, with a question mark.
+      Does boundary of a China city actually mean that city?
     </p>
 
     <h2>The data</h2>
@@ -72,11 +77,20 @@
          Delete whichever one you are not using.
          ============================================================ -->
     <figure>
-      <img src="岛.png" alt="Bioko island">
+      <!-- <img src="岛.png" alt="Bioko island"> -->
       <!--
       <iframe src="PASTE-YOUR-ARCGIS-EMBED-URL-HERE"
-              title="Describe your map" loading="lazy"></iframe>
-      -->
+              title="Describe your map" loading="lazy"></iframe>-->
+      ​​<!-- Add script to the <head> of your page to load the embeddable map component -->
+<script type="module" src="https://js.arcgis.com/5.1/embeddable-components/"></script>
+<!-- Add custom element to <body> of your page -->
+ <arcgis-embedded-map style="height:600px;width:700px;" item-id="c5495e127ccb4077b6083410c4810483" theme="light" bookmarks-enabled heading-enabled legend-enabled information-enabled basemap-gallery-enabled time-zone-label-enabled center="117.23201532731291,40.68182226864051"scale="9027.977411" portal-url="https://www.arcgis.com"></arcgis-embedded-map>
+
+
+ <!-- Add script to the <head> of your page to load the embeddable map component -->
+<script type="module" src="https://js.arcgis.com/5.1/embeddable-components/"></script>
+<!-- Add custom element to <body> of your page -->
+ <arcgis-embedded-map style="height:600px;width:700px;" item-id="eb950e8115a64458b7d79cb7ebe07245" theme="dark" bookmarks-enabled heading-enabled legend-enabled information-enabled basemap-gallery-enabled time-zone-label-enabled center="-0.13076133865868753,51.511493100633"scale="18055.954822" portal-url="https://www.arcgis.com"></arcgis-embedded-map>
       <figcaption>
         A caption that says what to look at. Not "Figure 1" — tell the reader
         where their eye should go and what it means.
