@@ -51,17 +51,83 @@
     </p>
 
     <h2>The data</h2>
+    <!-- Each map you write about, by name and link, who published them, and any provenance problem you found: 
+    a 2020 UN-Habitat population on a historical-looking layer, and 1854 geometry carrying a 1936 street name. -->
+
+    <!-- Where it came from, when it was collected, who made it, and under what
+      licence. Then the part people skip: what is missing from it. -->
+
     <p>
-      Where it came from, when it was collected, who made it, and under what
-      licence. Then the part people skip: what is missing from it.
+      London Soho Cholera 1854 <br>
+      The Soho analysis uses the Esri-published Soho cholera teaching web map, 
+      including the geocoded Cholera cases by address and Public water pumps layers. 
+      The case locations represent John Snow’s map of the 1854 Soho, London Cholera outbreak.
     </p>
+      <p style="color: rgb(0, 94, 255);">
+        Whoever built the pump layer geocoded a historical feature against a modern address file.
+        Made it a dataset in which the geometry is from 1854 
+        and the attribute is from the present, with nothing in the layer saying so. </p>
+    <p>
+      China in Layers <br>
+      The China analysis uses the China Layers web map. 
+      In the World Cities layer, Chongqing has a population of roughly 12.5 million 
+      sourced from UN-Habitat’s 2020 population data and represents the built-up urban agglomeration. 
+      The China Admin polygon instead represents the much larger municipality, 
+      with a population of roughly 32 million. 
+      <br>
+      Links:
+      <a href="https://www.arcgis.com/apps/mapviewer/index.html?webmap=6fb43b7db1d34716aad53583406f98b1"
+             style="color: rgb(189, 139, 85);">Soho cholera</a>,
+      <a href="https://www.arcgis.com/apps/mapviewer/index.html?webmap=a2c146155db54d5ba115e358f47c4df1"
+             style="color: rgb(189, 139, 85);">China Layers</a>
+
+[Add exact item/layer publishers, collection or update dates, and licence/Terms of Use after checking the ArcGIS item pages.]
+    </p>
+    
+
 
     <h2>The method</h2>
     <p>
-      What you actually did, in enough detail that someone else could repeat
-      it. Name the tool, the projection, and any threshold or class break you
-      chose. If you chose a number, say why you chose that number.
+      Name the tool, and any threshold or class break you chose. If you chose a number, say why you chose that number.
+      I used ArcGIS Online Map Viewer to create a weighted heat map from the *Cholera cases by address* layer weighted by Num_Cases. 
+      The algorithm was weighted kernel density estimation
+
+      I then tested the sensitivity of the result by changing the Area of influence slider, 
+      which controls the bandwidth of the kernel density estimate. 
+      Map Viewer does not report the bandwidth as a numerical distance, 
+      so I recorded the settings exactly as they appeared in the interface: far left, middle, and far right. 
+      I kept the Soho map extent the same for all three settings and took a screenshot at each one. 
+      For each setting, I recorded how many of the twelve public water pumps fell within the hottest colour band 
+      and whether 43 Broadwick Street was the pump nearest the centre of the hotspot.
+      <br><br>
+      For the China map, 
+      I filtered World Countries (Generalized) to China and styled it with a transparent fill and visible outline. 
+      I displayed the China Rivers and China Roads layers, 
+      examined the China Admin attribute table, and used filters to compare administrative features 
+      such as Hainan, Shanghai, Zhejiang, and Chongqing. 
+      I filtered World Cities to China and styled the cities using Population with proportional symbol sizes. 
+      For Chongqing, I compared the population attached to the city point (POP：12,479,000 and, POP_SOURCE:UN_Habitat_2020)
+      with the population of the municipality polygon and measured the polygon area using the Map Viewer measurement tool
+      (85,777.35 km²).
+      
+      I also added Beijing, Shanghai, and a point on the Great Wall as bookmarks.
+      <br><br>
+      For the basemap comparison, 
+      I tested several basemaps and chose Firefly Imagery Hybrid for the Great Wall view. 
+      It uses de-saturated imagery together with a reference layer, 
+      so the physical outline of the Great Wall remains visible 
+      while the overlaid map features stand out more clearly than they did on the standard Imagery basemap. 
+      I chose it because it preserved the visual context of the terrain while making the Great Wall easier to distinguish.
     </p>
+        <figure>
+      <img src="sliLeft.png" alt="Slider Left">
+      <img src="sliMid.png" alt="Slider Middle">
+      <img src="sliRight.png" alt="Slider Right">
+      <img src="重庆描边.png" alt="重庆描边">
+      <p>82400-85,777.35=-3,377.35km²<br>
+      32000000/85,777.35=373.05885528056people / km²</p>
+
+    </figure>
 
     <!-- ============================================================
          YOUR MAP
@@ -76,44 +142,160 @@
 
          Delete whichever one you are not using.
          ============================================================ -->
+    <h2>Maps</h2>
     <figure>
       <!-- <img src="岛.png" alt="Bioko island"> -->
       <!--
       <iframe src="PASTE-YOUR-ARCGIS-EMBED-URL-HERE"
               title="Describe your map" loading="lazy"></iframe>-->
       ​​<!-- Add script to the <head> of your page to load the embeddable map component -->
-<script type="module" src="https://js.arcgis.com/5.1/embeddable-components/"></script>
-<!-- Add custom element to <body> of your page -->
- <arcgis-embedded-map style="height:600px;width:700px;" item-id="c5495e127ccb4077b6083410c4810483" theme="light" bookmarks-enabled heading-enabled legend-enabled information-enabled basemap-gallery-enabled time-zone-label-enabled center="117.23201532731291,40.68182226864051"scale="9027.977411" portal-url="https://www.arcgis.com"></arcgis-embedded-map>
-
-
- <!-- Add script to the <head> of your page to load the embeddable map component -->
-<script type="module" src="https://js.arcgis.com/5.1/embeddable-components/"></script>
-<!-- Add custom element to <body> of your page -->
- <arcgis-embedded-map style="height:600px;width:700px;" item-id="eb950e8115a64458b7d79cb7ebe07245" theme="dark" bookmarks-enabled heading-enabled legend-enabled information-enabled basemap-gallery-enabled time-zone-label-enabled center="-0.13076133865868753,51.511493100633"scale="18055.954822" portal-url="https://www.arcgis.com"></arcgis-embedded-map>
+      <script type="module" src="https://js.arcgis.com/5.1/embeddable-components/"></script>
+      <!-- Add custom element to <body> of your page -->
+      <arcgis-embedded-map style="height:600px;width:700px;" item-id="c5495e127ccb4077b6083410c4810483" theme="light" bookmarks-enabled heading-enabled legend-enabled information-enabled basemap-gallery-enabled time-zone-label-enabled center="117.23201532731291,40.68182226864051"scale="9027.977411" portal-url="https://www.arcgis.com"></arcgis-embedded-map>
       <figcaption>
-        A caption that says what to look at. Not "Figure 1" — tell the reader
-        where their eye should go and what it means.
+      China / Great Wall map with Firefly Imagery Hybrid
+      The Great Wall stands out against the muted Firefly Imagery Hybrid basemap, 
+      making its route easier to distinguish from the surrounding terrain.
+      Chongqing boundary and counted the population from World Cities.
+      </figcaption>
+
+      <!-- Add script to the <head> of your page to load the embeddable map component -->
+      <script type="module" src="https://js.arcgis.com/5.1/embeddable-components/"></script>
+      <!-- Add custom element to <body> of your page -->
+      <arcgis-embedded-map style="height:600px;width:700px;" item-id="eb950e8115a64458b7d79cb7ebe07245" theme="dark" bookmarks-enabled heading-enabled legend-enabled information-enabled basemap-gallery-enabled time-zone-label-enabled center="-0.13076133865868753,51.511493100633"scale="18055.954822" portal-url="https://www.arcgis.com"></arcgis-embedded-map>
+      <figcaption>
+        Soho cholera heat map
+        The darkest hotspot is centred on the pump at 43 Broadwick Street, 
+        where cholera deaths were most concentrated.
       </figcaption>
     </figure>
 
     <h2>What I found</h2>
-    <p>
-      Plain language. What does the map support? Write it so someone outside
-      this course could follow it.
+    <p>  
+    The Soho map supports a clear relationship between 
+    the concentration of cholera deaths and the pump at 43 Broadwick Street. 
+    At all three Area of influence settings, only one pump fell within the hottest colour band, 
+    and 43 Broadwick Street was the pump nearest the centre of the hotspot each time. 
+    This means that the main conclusion survived the sensitivity test, 
+    even though the visual appearance of the heat map changed substantially.
+
+    The exact shape and apparent strength of the cluster depended on the bandwidth, 
+    but the map continued to point to the same pump at all three settings.
+    <br>
+      
+
+
     </p>
+    <table class="my-table">
+      <tr>
+        <td style="font-size: 11px;">Area of influence</td>
+        <td style="font-size: 11px;">Pumps in the hottest band</td>
+        <td style="font-size: 11px;">43 Broadwick nearest the centre?</td>
+        <td>What you would conclude from this map alone</td>
+      </tr>
+      <tr>
+        <td style="font-size: 12px;">Far left</td>
+        <td>1</td>
+        <td>Yes</td>
+        <td style="font-size: 11px;">There are many small, scattered yellow areas, 
+          but the other pumps are clearly closer to the red areas, 
+          while 43 Broadwick Street lies within a cluster of yellow areas. 
+          The pattern is quite detailed and locally fragmented.</td>
+      </tr>
+      <tr>
+        <td style="font-size: 12px;">Middle</td>
+        <td>1</td>
+        <td>Yes</td>
+        <td style="font-size: 11px;">Most of the small yellow areas have disappeared, 
+          leaving one clear purple hotspot. 
+          The concentration of cholera deaths is much easier to see at this setting.</td>
+      </tr>
+
+      <tr>
+        <td style="font-size: 12px;">Far right</td>
+        <td>1</td>
+        <td>Yes</td>
+        <td style="font-size: 11px;">The surface is much more blurred and most of the local clustering has been smoothed out, 
+          although one darker area is still visible.</td>
+      </tr>
+    </table>
+      <p>The China map showed a different problem: 
+        the answer changes depending on the spatial unit being represented. 
+        The China Admin layer contains 63 polygon features 
+        even though China has 34 province-level units, because one province can be stored as several separate polygons. 
+        Chongqing also appeared with two very different population figures: 
+        about 12.5 million for the built-up urban agglomeration and about 32 million for the much larger municipality. 
+        These numbers do not contradict each other; they describe different geographic units. 
+        The map therefore supports the broader finding 
+        that a number on a map only makes sense with the unit it refers to a specific purpose.</p>
+
+    <h2>Reflection</h2>
+    
+    <p>
+      <p style="color: rgb(0, 94, 255);">The parameter:</p>
+      The conclusion about the pump survived all three bandwidth settings: 
+      43 Broadwick Street remained the pump nearest the centre of the main hotspot. 
+      However, when I reduced the Soften edges setting to its minimum, 
+      the coloured surface merged into a much larger area and covered several pumps. 
+      I still considered the main conclusion to be stable 
+      because the centre of the strongest concentration remained closest to 43 Broadwick Street. 
+      For a density map that I did not create and cannot re-run, 
+      it is important for the provider to explain how the parameters were chosen. 
+      A map should not only show the final result, 
+      but also explain why those parameter settings and that method 
+      were appropriate for the question being analysed.
+      <br><br>
+      <p style="color: rgb(0, 94, 255);">The unit:</p>
+      For Chongqing, I used the World Cities population figure 
+      because the map represents the city population with a circular point symbol. 
+      If I had not clearly stated that this number refers to the built-up urban agglomeration, 
+      a reader might assume that the green Chongqing municipality polygon represented the same population. 
+      The two population figures describe different spatial units, so naming the unit is necessary to 
+      avoid making the point symbol and the administrative boundary appear to represent the same thing.
+      <br><br>
+      <p style="color: rgb(0, 94, 255);">Who is affected:</p>
+      A city planning department might use a density map of parking demand 
+      to decide where to build a new parking facility. 
+      If the bandwidth were too large, a real local area of high demand could be smoothed away. 
+      If too small, a few local concentrations might appear more important than they really are. 
+      This could leave residents, commuters, and local businesses in genuinely high-demand areas 
+      with insufficient parking and longer walking distances. 
+      At the same time, a parking facility built where demand was overestimated could remain underused, 
+      leaving valuable urban land occupied by empty parking spaces.
+    </p>
+<figure>
+      
+      <img src="0Soften edges.png" alt="Heat模糊">
+    
+
+    </figure>
 
     <h2>What this does not show</h2>
     <div class="limits">
       <p>
-        The honest part. What the map cannot support, what you had to assume,
-        and what would change your answer. If your unit of analysis could have
-        been drawn differently, say so here.
+        The Soho heat map does not prove that the Broad Street pump caused the cholera outbreak. 
+        It shows that recorded deaths were concentrated near 43 Broadwick Street, 
+        but the shape of that concentration depends on the bandwidth used in the kernel density estimate. 
+        Map Viewer does not provide the bandwidth as a numerical distance, 
+        so the exact settings cannot be reproduced from the map alone. 
+        The data also contain a provenance problem: 
+        the geometry represents the 1854 outbreak, 
+        while the pump is labelled with the modern street name Broadwick Street.
+        I also tried adjusting the Soften edges setting to make the hotspot boundary easier to identify. 
+        This produced sharper-looking colour boundaries, 
+        but they appeared artificial and did not make the relationship between the pumps and the hotspot easier to interpret. 
+        The apparent boundary was therefore a styling effect rather than a clearly defined boundary in the data.
+
+        The China map depends on how geographic units are defined. 
+        The China Admin layer stores polygons rather than provinces, 
+        so one province can appear as several features. 
+        Chongqing also has different population values depending on 
+        whether it is treated as a built-up urban agglomeration or as the much larger municipality. 
+        My area measurement is only approximate because I traced a generalized boundary, 
+        and a differently drawn boundary or a different population unit would change the result.
       </p>
       <p>
-        <strong>AI use:</strong> AI-assisted for [what], using [which tool].
-        I verified [how]. If you did not use AI, write "No AI tools were used
-        for this entry."
+        <strong>AI use:</strong> I verified AI-assisted for translation and website writing, using ChatGPT.
       </p>
     </div>
 

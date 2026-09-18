@@ -182,3 +182,12 @@ figcaption { font-size: 14px; color: var(--muted); margin-top: 10px; }
   .hero { padding: 48px 0 28px; }
   figure iframe { height: 340px; }
 }
+
+.my-table {
+  border-collapse: collapse;
+}
+
+.my-table td {
+  border: 1px solid #FFFF00;
+  padding: 10px;
+}
