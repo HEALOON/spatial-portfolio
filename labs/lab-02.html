@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 02 · Attention Stolen by Color and Area · Sabrina Song</title>
+
+<link rel="stylesheet" href="../style.css">
+<script type="module" src="https://js.arcgis.com/5.1/embeddable-components/"></script>
+</head>
+
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Sabrina Song</a>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="../index.html#labs">Labs</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<article class="entry">
+  <div class="wrap wrap-narrow">
+
+    <p class="kicker">Lab 02 · September 2026</p>
+
+    <h1>Attention Stolen by Color and Area</h1>
+
+    <h2>I THE QUESTION</h2>
+    <!-- 要求:1.一句话
+             2.可回答的answerable
+             3.有问号
+             4.Must have a "where" in it
+          例如:"Which pump?" "how many people live inside this line?" -->
+    <p>
+      How can Democrats use a map of the United States to show that they are not trailing Republicans?
+    </p>
+
+    <h2>II The data</h2>
+    <!-- Each map you write about, 
+     by name and link, who published them, and any provenance problem you found: 
+    a 2020 UN-Habitat population on a historical-looking layer, and 1854 geometry carrying a 1936 street name. -->
+
+    <!-- Where it came from, when it was collected, who made it, and under what licence. 
+     Then the part people skip: what is missing from it. -->
+
+    <p>
+      Presidential Election 2016<br>
+      The analysis uses the "election_2016" layer from Esri's public Presidential Election 2016 teaching web map, 
+      published under the account Teach_with_GIS. 
+      The layer contains 3,139 county-level records from the 2016 United States presidential election. 
+      <br>
+      The layer has several provenance and data-quality problems. <br>
+      First, the field DEM_votes is empty for all 3,139 records, while the actual Democratic vote count is stored in votes_DEM. 
+      <br>
+      Second, the aliases "% DEM" and "% GOP" describe DEM_per and GOP_per as percentages even though the stored values are proportions, 
+      so a value such as 0.71 represents 71 percent rather than 0.71 percent. <br>
+      Third, Alaska appears as 28 separate polygon records carrying exactly the same statewide values, 
+      including 93,003 Democratic votes, 130,413 Republican votes, and DEM_per = 0.377159. 
+      Summing the table therefore counts Alaska 28 times.
+      <br>
+      The layer is useful for studying how normalization, classification, and visual channels change the interpretation of an election map, 
+      but its provenance is incomplete for electoral reporting. 
+      Even after correcting the duplicated Alaska records, the national vote totals still do not reproduce the certified 2016 result, 
+      which indicates that some states are undercounted in the layer. 
+    </p>
+      Link:
+      <a href="https://www.arcgis.com/apps/mapviewer/index.html?webmap=ac840a515878442b8ad666a4f7b32daf"
+             style="color: rgb(189, 139, 85);">the Presidential Election 2016 web map</a>
+    </p>
+    
+
+
+    <h2>III The method</h2>
+    <p>
+      Map 1: Predominant Category<br>
+      In ArcGIS Online Map Viewer, I selected the election_2016 layer and used DEM_per and GOP_per as the two attributes under Styles.
+
+      I applied the Predominant category style, used conventional party colors, 
+      and kept transparency enabled so that counties with narrower winning margins appeared paler.<br><br>
+
+      I changed the election_2016 layer to Counts and Amounts (color) using DEM_per, 
+      enabled Classify data, and set the class count to five.
+      I varied classification scheme using Equal interval, Quantile, and Natural breaks.
+      For each scheme, I recorded the four class breaks, the number of counties in the highest class, 
+      and the apparent geographic pattern of Democratic support.<br>
+
+      <br>Map 2: Graduated Symbol<br>
+
+      I selected Total_Votes and applied Counts and Amounts (size), using circle size to represent the total number of votes in each county.
+      I adjusted the minimum and maximum symbol sizes to keep small circles visible without allowing the largest circles to obscure an entire state.
+      I used a semi-transparent fill and a thin outline to make overlapping symbols easier to distinguish.<br>
+
+      <br>Map 3: Standardised Score<br>
+
+      I calculated the mean and standard deviation of DEM_per across the national county dataset, obtaining approximately 0.3174 and 0.1527 respectively.
+      I used an Arcade expression named "Z score, % DEM" to standardise DEM_per, then applied Counts and Amounts (color) with the Above and below theme and a two-hue diverging color ramp centred on z = 0.
+      The z-scores are calculated for each county's DEM_per relative to all counties in the national dataset, using the national county mean of DEM_per and the national county standard deviation of DEM_per
+.
+      Expression:<span style="display: block; font-family: monospace; white-space: pre-wrap; color: rgb(44, 220, 251)">
+        // Lab 2 - standardised score for % DEM, 2016
+        //   z = (value - mean) / standard deviation
+        // The two constants come from the Statistics panel for DEM_per, with no filter applied.
+        
+        var mean = 0.3174;
+        var sd   = 0.1527;
+        
+        return ($feature.DEM_per - mean) / sd;</span>
+        
+
+
+      <br>Map 4: Cartogram<br>
+
+      I used go-cart.io to create a United States state-level cartogram and imported the LAB02_state-votes-2016.csv file supplied with the lab
+
+      The CSV was aggregated from the election_2016 layer, with Alaska's 28 duplicated records corrected to a single statewide total, although the national totals still do not reconcile with the certified election results
+
+      After matching the CSV state names to the map's state polygons, I set Votes_total as the area variable and Pct_DEM as the color variable
+
+      I then generated and exported the cartogram, making each state's area proportional to its total votes while using color to represent its Democratic vote proportion
+      
+    </p>
+    
+
+    <!-- ============================================================
+         YOUR MAP
+         Two options:
+
+         1. An image. Export a PNG from ArcGIS or QGIS, put it in this
+            labs folder, and change the src below to your filename
+            (for example src="map-01.png").
+
+         2. A live web map. Publish it in ArcGIS Online, choose Share,
+            then Embed, and paste the src URL into the <iframe> line.
+
+         Delete whichever one you are not using.
+         ============================================================ -->
+    <h2>IV Maps</h2>
+    <figure>
+      <h3>Map 1</h3>
+      <img src="i2/Map 1.png" alt="Map 1 Pic">
+      <img src="i2/Map 1-2.png" alt="Map 1 Pic">
+      <figcaption>
+        Map 1. Predominant party by county in the 2016 U.S. presidential election. 
+        color indicates the party with the higher vote share, while transparency represents its strength of predominance. 
+        DEM_per and GOP_per are stored as proportions (0-1), with percentage equivalents obtained by multiplying by 100.
+      </figcaption>
+    </figure>
+
+    <figure>
+      <h3>Map 2</h3>
+      <img src="i2/Map2-1.png" alt="Map 1 Pic">
+      <img src="i2/Map2-2.png" alt="Map 1 Pic">
+      <figcaption>
+        Map 2. Total votes by county in the 2016 U.S.
+        presidential election. Circle size represents
+        the total number of votes cast in each county.
+        Unit: votes (count).
+      </figcaption>
+    </figure>
+
+    <figure>
+      <h3>Map 3</h3>
+      <arcgis-embedded-map style="height:600px;width:700px;" item-id="869485d7cf0b4548be299df3f5fe8987" theme="light" legend-enabled share-enabled time-zone-label-enabled center="-96.87278511931343,39.33387989961451"scale="18489297.737236" portal-url="https://www.arcgis.com"></arcgis-embedded-map>
+      <figcaption>
+
+      </figcaption>
+
+      </figcaption>
+    </figure>
+    <figure>
+      <h3>Map 4</h3>
+      <iframe src="https://go-cart.io/view/key/1793354975946ws15U9W8Dqp0KLdY7hh/embed?by=Pct_DEM" width="800" height="550" style="border: 1px solid black;"></iframe>
+
+    </figure>
+
+    <h2>V What I found</h2>
+    <p>What moved between your three classification schemes<br>Classification Sensitivity Check<br></p>
+
+      
+      <img src="i2/4.1EI.png" alt="4.1EI Pic">
+      <img src="i2/4.1NB.png" alt="4.1NB Pic">
+      <img src="i2/4.1Q.png" alt="4.1Q Pic">
+      <table class="my-table">
+      <tr>
+        <td style="font-size: 15px;">Scheme</td>
+        <td style="font-size: 15px;">The four break values</td>
+        <td style="font-size: 11px;">Counties in the top class</td>
+        <td>What this map appears to argue</td>
+      </tr>
+      <tr>
+        <td style="font-size: 12px;">Equal interval</td>
+        <td>0.749,0.57,0.39,0.211</td>
+        <td>43</td>
+        <td style="font-size: 11px;">Democratic support appears concentrated in a relatively small number of counties, 
+                                      while most counties fall into the lower or middle ranges.</td>
+      </tr>
+      <tr>
+        <td style="font-size: 12px;">Quantile</td>
+        <td>0.433,0.328,0.251,0.19</td>
+        <td>626</td>
+        <td style="font-size: 11px;">Democratic support appears much more widely distributed, 
+          because each class contains roughly the same number of counties and relatively small differences can be made to look more important.</td>
+      </tr>
+
+      <tr>
+        <td style="font-size: 12px;">Natural breaks</td>
+        <td>0.596,0.438,0.314,0.207</td>
+        <td>198</td>
+        <td style="font-size: 11px;">Democratic support appears clustered into distinct regional groups, 
+          with the map emphasizing gaps and groupings that already exist in the distribution.</td>
+      </tr>
+    </table>
+
+    <p>
+    Comparing counties with total votes reveals a significant
+    difference between geographic dominance and electoral magnitude.
+  </p>
+
+  <p>
+    In the lab dataset, approximately 2,555 counties had a
+    Republican vote share above 50%, compared with about 408
+    counties with a Democratic vote share above 50%.
+  </p>
+
+  <p>
+    However, after correcting Alaska's duplicated records,
+    the dataset contains approximately 62.5 million Democratic
+    votes and 61.2 million Republican votes.
+  </p>
+
+  <p>
+    This demonstrates that winning more counties does not
+    necessarily mean receiving more votes, since counties
+    differ greatly in their number of voters.
+  </p>
+
+  <p>
+    These findings support my decision to publish Map 4, which scales states by total votes rather than physical
+    land area, reducing the visual dominance of geographically large states with relatively few votes.
+  </p>
+
+  <p>
+    The dataset's vote totals do not fully reconcile with the certified election results, so these numerical
+    comparisons describe the lab dataset rather than verified national totals.
+  </p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Report</th>
+      <th>Yours</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>The scheme, named</td>
+      <td>Quantile (quintiles), applied to Pct_DEM</td>
+    </tr>
+    <tr>
+      <td>The class count, and why that count</td>
+      <td>
+        Five classes, allowing comparison of Democratic
+        vote shares across states without excessive
+        visual complexity.
+      </td>
+    </tr>
+    <tr>
+      <td>One alternative scheme, mapped, and what changed</td>
+      <td>
+        Quantize (equal interval), with five classes.
+        Switching from quantile to quantize mainly
+        altered the intensity of the colors.
+      </td>
+    </tr>
+    <tr>
+      <td>The claim you would still make if the scheme changed</td>
+      <td>
+        Switching from quantile to quantize did not
+        fundamentally change the geographic pattern
+        of Democratic support, but mainly altered
+        the intensity of the colors rather than
+        creating a contrasting pattern.
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+
+<table class="my-table">
+  <thead>
+    <tr>
+      <th>Map</th>
+      <th>Visual channel</th>
+      <th>What it makes easy to see</th>
+      <th>What it hides or distorts</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1.Predominant category</td>
+      <td>Hue</td>
+      <td>It makes it easy to see which party came first in each county and how geographically widespread each party's wins were</td>
+      <td>It hides third-party voters and can make county wins look more important than the number of voters behind them</td>
+    </tr>
+    <tr>
+      <td>2.Graduated symbol</td>
+      <td>Size</td>
+      <td>It makes the magnitude of total votes easier to compare without letting the physical size of a county dominate the map</td>
+      <td>Symbols overlap most in densely populated places, and readers cannot judge differences in circle area very accurately</td>
+    </tr>
+    <tr>
+      <td>3.Standardised score</td>
+      <td>Value (lightness)</td>
+      <td>It makes it easy to see how far each county's Democratic share is above or below the national average county</td>
+      <td>Its midpoint can make the average county look politically neutral even though that county is only about 32 percent Democratic</td>
+    </tr>
+    <tr>
+      <td>4.Cartogram</td>
+      <td>Area</td>
+      <td>It makes the number of voters behind each state's result visible by giving states area in proportion to total votes</td>
+      <td>It distorts the true geographic shape and position of states, making familiar places harder to recognise</td>
+    </tr>
+  </tbody>
+</table>
+    </p>
+  
+
+    <h2>VI What this does not show</h2>
+    <div class="limits">
+      <p>
+        The maps do not separately represent third-party voters or people who did not vote. So they actually did not include the entire voted population.
+      <br>
+        The DEM_votes field is empty in the table, DEM_per and GOP_per are stored as
+        proportions rather than percentages, and Alaska contains 28 duplicate records.
+      <br>
+          Although the Alaska duplication was corrected in the state-level dataset used for Map 4, the national vote
+          totals still do not reconcile with the certified 2016 election results.
+      <br>
+          The Cartogram map aggregates votes at the state level, hiding differences between counties. Its distorted
+          state areas represent total votes rather than geographic size, so it should not be used to interpret
+          actual land area, distance, or precise spatial relationships.
+      </p>
+      <p>
+        <strong>AI use:</strong> I verified AI-assisted for translation and website writing, using ChatGPT.
+      </p>
+    </div>
+
+    <a class="back" href="../index.html#labs">← Back to all labs</a>
+
+  </div>
+</article>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap wrap-narrow">
+    <p>Sabrina Song · SOCS-SHU 205 · NYU Shanghai · Fall 2026</p>
+  </div>
+</footer>
+
+</body>
+</html>
