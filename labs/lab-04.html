@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 04 · Disregard Some Voices · Sabrina Song</title>
+
+<link rel="stylesheet" href="../style.css">
+<script type="module" src="https://js.arcgis.com/5.1/embeddable-components/"></script>
+</head>
+
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Sabrina Song</a>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="../index.html#labs">Labs</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<article class="entry">
+  <div class="wrap wrap-narrow">
+
+    <p class="kicker">Lab 04 · October 2026</p>
+
+    <h1>Attention Stolen by Color and Area</h1>
+
+    <h2>I THE QUESTION</h2> <p>How many voices were canceled after the 2022 Shanghai lockdown survey?</p>
+
+    <h2>II The data</h2>
+    <p>File 1: LAB04_shanghai-lockdown-survey.csv<br>
+      encoding: GB 18030<br>
+      Of the 3,348 survey responses, 553 (16.5%) were marked "(空)" in the "GPS info" field and lacked coordinates, 
+      leaving 2,795 responses in the mapped point layer.
+      Before I received the survey file, address text was removed from "GPS info" while coordinates were retained, 
+      and 257 street-address entries in "Jiedao/town" were replaced with "[address removed]".<br>
+      The decision to remove the addresses had already been made for me when I received the file. 
+      The lab handout does not identify who removed them.<br><br>
+      File 2: LAB04_shanghai-districts.geojson<br>
+      The polygons are from DataV.GeoAtlas, a boundary service Alibaba publishes.<br>
+      It carries no licence statement, no accuracy figure and no contact<br>
+      Source: Brightspace;                                          Retrieval date: Oct 22, 2026
+    </p>
+
+    <h2>III The method</h2>
+    <p>
+      I used QGIS to count all responses in the original survey CSV and 
+      used Statistics by Categories on the "GPS info" field to count records marked "(空)".<br>
+
+      I imported the CSV using GB18030, with longitude as X, latitude as Y, 
+      and WGS 84 (EPSG:4326) as the input CRS.<br>
+
+      I reprojected the survey points and district boundaries to WGS 84 / UTM zone 51N (EPSG:32651), 
+      the CRS used for the maps and spatial analysis.<br>
+
+      I ran Join Attributes by Location with the "within" predicate and compared the resulting district code, 
+      "survey_code", with the self-reported "District" field.<br> 
+
+      I used GDAL Rasterize (Vector to Raster) to write "survey_code" into four GeoTIFFs with cell sizes of 1,000 m, 
+      250 m, 100 m, and 30 m.<br>
+
+      All 4 outputs used the Byte data type, a NoData value of 0, 
+      and the same extent in EPSG:32651: 295000, 430000, 3393000, 3528000.<br>
+
+      I used GDAL Rasterize (Vector to Raster) to create a second 1 km grid, Grid B, 
+      from the same Shanghai district polygons. 
+      I changed the output extent to 294500, 430500, 3392500, 3528500, 
+      shifting the upper-left grid origin 500 m west and 500 m north relative to Grid A.
+    </p>
+    <figure>
+      <img src="i4/dis30.png" alt="Map 1 Pic">
+      <figcaption>
+        Shanghai's district boundaries rasterized at cell size 30m in QGIS using WGS 84 / UTM zone 51N (EPSG:32651)
+        Gray shades encode district IDs. 
+      </figcaption>
+      <img src="i4/dis100.png" alt="Map 2 Pic">
+      <figcaption>Shanghai's district boundaries rasterized at cell size 100m in QGIS using WGS 84 / UTM zone 51N (EPSG:32651)</figcaption>
+      <img src="i4/dis250.png" alt="Map 3 Pic">
+      <figcaption>Shanghai's district boundaries rasterized at cell size 250m in QGIS using WGS 84 / UTM zone 51N (EPSG:32651)</figcaption>
+      <img src="i4/dis1000.png" alt="Map 4 Pic">
+      <figcaption>Shanghai's district boundaries rasterized at cell size 1000m in QGIS using WGS 84 / UTM zone 51N (EPSG:32651)</figcaption>
+    </figure>
+    
+    <h2>IV Maps</h2>
+    <figure>
+      <h3>Map 1: Shanghai Districts at 1 km and 30 m Resolution</h3>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+        <img src="i4/dis1000.png"
+            alt="Shanghai districts at 1 km resolution"
+            style="flex: 1 1 280px; min-width: 0; width: 100%; object-fit: contain;">
+        <img src="i4/dis30.png"
+            alt="Shanghai districts at 30 m resolution"
+            style="flex: 1 1 280px; min-width: 0; width: 100%; object-fit: contain;">
+      </div>
+      <figcaption>Shanghai districts at matched zoom in EPSG:32651.
+        Cell size: Left: 1 km; Right: 30 m.</figcaption>
+    </figure>
+
+    <figure>
+      <h3>Map 2: Stair-Step Boundaries in the 30 m Raster</h3>
+      <img src="i4/map2.png" alt="Map 2 Pic">
+      <figcaption>Close-up of a Shanghai district boundary rasterized at 30 m in WGS 84 / UTM zone 51N (EPSG:32651).
+      </figcaption>
+
+    </figure>
+        <figure>
+      <h3>Map 3: 245 District Code Mismatches Across Shanghai</h3>
+      <img src="i4/3.2.png" alt="Map 2 Pic">
+      <figcaption>
+        Citywide distribution of the 245 Shanghai lockdown survey records vector points 
+        for which the self-reported district differs from the district assigned by spatial join. 
+        WGS 84 / UTM zone 51N (EPSG:32651). 
+      </figcaption>
+
+    </figure>
+    <figure>
+      <h3>Map 4</h3>
+      <img src="i4/map4.png" alt="Map 2 Pic">
+      <figcaption>
+      Mapped coverage of the 2022 Shanghai lockdown survey in WGS 84 / UTM zone 51N (EPSG:32651). 
+      Each green 1 km cell contains at least one survey response with coordinates.</figcaption>
+
+    </figure>
+
+    <h2>V What I found</h2>
+    <p>
+      I would publish Putuo District estimated from Grid B. 
+      This grid uses 1 km cells in WGS 84 / UTM zone 51N (EPSG:32651), 
+      with an upper-left origin of (294500, 3528500) m. 
+      I chose Grid B because its estimate was closer to Putuo’s planar vector area than Grid A’s estimate.<br>
+      
+      Of the 3,348 completed survey responses, 553 (16.5%) were marked “(空)” in the “GPS info” field 
+      and had no longitude or latitude. 
+      That left 2,795 responses in the point layer. 
+      The 553 responses that could not be mapped are the voices I describe as “canceled” in my research question.<br>
+      <img src="i4/empty.png" alt="empty Pic"><br>
+
+      The Chinese text appeared garbled when I opened the CSV as UTF-8 and displayed correctly 
+      after I switched to GB18030.
+      Some records contained both “[address removed]” and “(空)”. 
+      The first marks removed address text, while the second marks missing coordinates.<br>
+
+      At Shanghai’s latitude, six decimal places of longitude represent a spacing of about 0.10 m, 
+      while three decimal places represent about 95 m. 
+      Eleven respondents shared the same coordinate in People’s Park even though 
+      they reported eight different district codes.<br>
+
+      Among the 2,795 records I could compare, 245 (8.8%) had a self-reported district that 
+      differed from the district assigned by the spatial join. 
+      The median distance is about 10 km from those points to the nearest boundary of their self-reported district. 
+      The mismatches were spread across the city. If these data were used to allocate mental health services, 
+      grouping responses by self-reported district or by mapped district could change which districts are prioritized.<br>
+
+      The same Shanghai district polygons yielded different total areas under different projections.<br>
+      
+      The citywide raster area stayed close to the vector reference, 
+      but districts’ estimate was more sensitive to the grid. 
+      Grid A underestimated Putuo’s area by 4.6% relative to the vector estimate, 
+      and the signed difference shifted by 7.2 percentage points between Grids A and B.<br>
+
+      All 3,348 responses were retained when I read the original survey as a table. 
+      When I created the point layer, 553 responses could not be mapped because their coordinates were missing.
+      The spatial join and raster sampling used the remaining 2,795 points and excluded no additional respondents for missing coordinates. 
+      The 245 district mismatches were flagged and examined separately, and those records remained in the dataset.
+    </p>
+
+    <h2>VI Reflection</h2>
+    <p>
+    The Limit:<br>
+    Based on the area differences observed in this lab, 
+    I would rank the four sources from largest to smallest as projection, 
+    grid origin, cell size, and the source vector layer’s resolution. For Shanghai as a whole, 
+    Web Mercator yielded an area 37.14% larger than the WGS 84 ellipsoidal estimate. 
+    In Putuo, shifting the origin of the 1 km grid changed the signed area difference by 7.2 percentage points. 
+    By comparison, the original 1 km grid underestimated Putuo’s vector area by 4.6%. Simplifying the source boundaries at a tolerance of 1,000 m changed the total area by 0.76%, which measures sensitivity to simplification rather than the accuracy of the source boundaries.
+
+    The source vector layer’s actual capture resolution is the one I could not establish from the files alone. 
+    I could calculate an average spacing of roughly 600 m between adjacent vertices, 
+    but determining the scale at which the boundaries were originally mapped or digitized would require records from the data producer.
+    </p>
+
+    <h2>VII What this does not show</h2>
+    <div class="limits">
+      <p>
+        Among the 2,795 responses with coordinates, 245 (8.8%) had a self-reported district that differed from the district assigned by spatial join. 
+        The comparison shows where the two sources disagree, but it cannot establish which district is correct.
+
+        Of all 3,348 responses, 553 (16.5%) lacked coordinates. 
+        Their answers remain in the survey table, but the point map cannot show where these respondents were located. 
+        The mapped pattern therefore represents only the responses with usable coordinates.
+
+        The source district boundaries have an average vertex spacing of roughly 600 m. 
+        A 30 m raster uses a finer grid to represent those same boundaries, 
+        but the smaller cells do not add geographic detail to the source or establish that the boundaries are accurate to 30 m.
+      </p>
+      <p>
+        <strong>AI use:</strong> I verified AI-assisted for translation and website writing, using ChatGPT.
+      </p>
+    </div>
+
+    <a class="back" href="../index.html#labs">← Back to all labs</a>
+
+  </div>
+</article>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap wrap-narrow">
+    <p>Sabrina Song · SOCS-SHU 205 · NYU Shanghai · Fall 2026</p>
+  </div>
+</footer>
+
+</body>
+</html>
