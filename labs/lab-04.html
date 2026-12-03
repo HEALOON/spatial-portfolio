@@ -169,19 +169,29 @@
       The 245 district mismatches were flagged and examined separately, and those records remained in the dataset.
     </p>
 
-    <h2>VI Reflection</h2>
-    <p>
-    The Limit:<br>
-    Based on the area differences observed in this lab, 
-    I would rank the four sources from largest to smallest as projection, 
-    grid origin, cell size, and the source vector layer’s resolution. For Shanghai as a whole, 
-    Web Mercator yielded an area 37.14% larger than the WGS 84 ellipsoidal estimate. 
-    In Putuo, shifting the origin of the 1 km grid changed the signed area difference by 7.2 percentage points. 
-    By comparison, the original 1 km grid underestimated Putuo’s vector area by 4.6%. Simplifying the source boundaries at a tolerance of 1,000 m changed the total area by 0.76%, which measures sensitivity to simplification rather than the accuracy of the source boundaries.
+    <h2>VI Reflection</h2><p>
+      The number you would publish:<br>
+      I would publish Chongming District’s planar vector area of approximately 2,102 km² 
+      in WGS 84 / UTM zone 51N (EPSG:32651). 
+      The vector estimate comes directly from the district polygons. 
+      As a sensitivity check, I would report that the 1 km raster, with an upper-left origin of (295000, 3528000) m, 
+      differed from the vector area by less than 0.2%, or about 4.2 km². 
+      That gives a comparison band of approximately 2,098 to 2,106 km² for this rasterization test.<br>
 
-    The source vector layer’s actual capture resolution is the one I could not establish from the files alone. 
-    I could calculate an average spacing of roughly 600 m between adjacent vertices, 
-    but determining the scale at which the boundaries were originally mapped or digitized would require records from the data producer.
+      My first QGIS preview used `area($geometry)` on the original geographic layer and returned 0.1998 square degrees. 
+      If I had converted that to 1,998 km² by assuming that one degree was 100 km in both directions, 
+      I would have published a figure 104 km², or about 4.9%, below the vector estimate. 
+      This difference is much larger than the effect of rasterizing Chongming at 1 km.<br>
+      
+      The Limit:<br>
+      Based on the area differences observed in this lab, 
+      I would rank the four sources from largest to smallest as projection, 
+      grid origin, cell size, and the source vector layer’s resolution. For Shanghai as a whole, 
+      Web Mercator yielded an area 37.14% larger than the WGS 84 ellipsoidal estimate. 
+      In Putuo, shifting the origin of the 1 km grid changed the signed area difference by 7.2 percentage points. 
+      By comparison, the original 1 km grid underestimated Putuo’s vector area by 4.6%. Simplifying the source boundaries at a tolerance of 1,000 m changed the total area by 0.76%, which measures sensitivity to simplification rather than the accuracy of the source boundaries.
+
+      The source vector layer’s actual capture resolution is the one I could not establish from the files alone. 
     </p>
 
     <h2>VII What this does not show</h2>
