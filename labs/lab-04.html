@@ -191,7 +191,24 @@
       In Putuo, shifting the origin of the 1 km grid changed the signed area difference by 7.2 percentage points. 
       By comparison, the original 1 km grid underestimated Putuo’s vector area by 4.6%. Simplifying the source boundaries at a tolerance of 1,000 m changed the total area by 0.76%, which measures sensitivity to simplification rather than the accuracy of the source boundaries.
 
-      The source vector layer’s actual capture resolution is the one I could not establish from the files alone. 
+      The source vector layer’s actual capture resolution is the one I could not establish from the files alone.<br>
+
+      Who is affected:<br>
+      Among the 245 responses with conflicting district codes, 
+      grouping by coordinates can count a survey response in the wrong district 
+      if the self-reported district is correct. 
+      For example, if a Pudong resident’s response was assigned to Huangpu 
+      because it used the shared People’s Park coordinate, 
+      Huangpu would gain one response and Pudong would lose one.
+
+      Another 553 people completed the survey but had no coordinates, 
+      so their responses were excluded from district summaries based on the point layer. 
+      Districts with a higher share of missing coordinates would have fewer of their 
+      residents’ experiences represented in those summaries. 
+      If planners relied on the mapped responses to allocate services, 
+      those districts could receive fewer resources. 
+      Comparing the percentage of unmapped responses in each self-reported district would show 
+      which districts were most affected.
     </p>
 
     <h2>VII What this does not show</h2>
